@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ServiceNow Assistant</title>
+
+  <style>
+    #chat {
+      white-space: pre-wrap;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+<h2>ServiceNow Chat</h2>
+
+<input id="msg" style="width:300px" placeholder="Ask something..." />
+<button onclick="send()">Send</button>
+
+<div id="chat"></div>
+
+<script>
+async function send() {
+  const msgEl = document.getElementById("msg");
+  const chatEl = document.getElementById("chat");
+  const msg = msgEl.value.trim();
+
+  if (!msg) return;
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg })
+    });
+
+    const data = await res.json();
+
+    console.log("API response:", data);
+
+    const aiText =
+      data.reply ??
+      data.error ??
+      JSON.stringify(data, null, 2);
+
+    chatEl.textContent += `
+
+User: ${msg}
+AI:
+${aiText}
+`;
+
+    msgEl.value = "";
+  } catch (err) {
+    chatEl.textContent += `
+
+User: ${msg}
+AI:
+Request failed: ${err.message}
+`;
+  }
+}
+</script>
+
+</body>
+</html>
